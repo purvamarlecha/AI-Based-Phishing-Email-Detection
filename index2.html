@@ -1,0 +1,2201 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Phishing Email Detection Agent</title>
+
+
+    <style>
+
+        /* ==============================
+           RESET
+        ============================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        /* ==============================
+           BODY
+        ============================== */
+
+        body {
+
+            min-height: 100vh;
+
+            background:
+                radial-gradient(
+                    circle at top left,
+                    #1d4ed8,
+                    transparent 35%
+                ),
+
+                radial-gradient(
+                    circle at bottom right,
+                    #4f46e5,
+                    transparent 35%
+                ),
+
+                #020617;
+
+            padding: 30px 15px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: flex-start;
+        }
+
+
+        /* ==============================
+           MAIN CONTAINER
+        ============================== */
+
+        .container {
+
+            width: 100%;
+
+            max-width: 850px;
+
+            margin: 0 auto;
+        }
+
+
+        /* ==============================
+           HEADER
+        ============================== */
+
+        .header {
+
+            text-align: center;
+
+            color: white;
+
+            margin-bottom: 25px;
+        }
+
+
+        .shield {
+
+            width: 85px;
+
+            height: 85px;
+
+            margin: 0 auto 15px;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-size: 45px;
+
+            background: rgba(37, 99, 235, 0.25);
+
+            border: 2px solid #60a5fa;
+
+            box-shadow:
+                0 0 30px rgba(59, 130, 246, 0.7);
+
+            animation: pulse 2s infinite;
+        }
+
+
+        @keyframes pulse {
+
+            0% {
+                box-shadow:
+                    0 0 10px rgba(59, 130, 246, 0.3);
+            }
+
+            50% {
+                box-shadow:
+                    0 0 35px rgba(59, 130, 246, 0.8);
+            }
+
+            100% {
+                box-shadow:
+                    0 0 10px rgba(59, 130, 246, 0.3);
+            }
+
+        }
+
+
+        .header h1 {
+
+            font-size: 32px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .header p {
+
+            color: #cbd5e1;
+
+            font-size: 16px;
+        }
+
+
+        /* ==============================
+           MAIN WHITE CARD
+        ============================== */
+
+        .main-card {
+
+            width: 100%;
+
+            background: white;
+
+            border-radius: 22px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.35);
+
+            margin: 0 auto;
+        }
+
+
+        /* ==============================
+           SECTION TITLE
+        ============================== */
+
+        .section-title {
+
+            text-align: center;
+
+            color: #172554;
+
+            margin-bottom: 25px;
+
+            font-size: 22px;
+        }
+
+
+        /* ==============================
+           FORM
+        ============================== */
+
+        label {
+
+            display: block;
+
+            color: #334155;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+        }
+
+
+        input,
+        textarea {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: 2px solid #e2e8f0;
+
+            border-radius: 10px;
+
+            outline: none;
+
+            font-size: 15px;
+
+            margin-bottom: 18px;
+
+            transition: 0.3s;
+        }
+
+
+        input:focus,
+        textarea:focus {
+
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+
+        textarea {
+
+            height: 180px;
+
+            resize: vertical;
+        }
+
+
+        /* ==============================
+           VALIDATION
+        ============================== */
+
+        .validation {
+
+            display: none;
+
+            background: #fee2e2;
+
+            border: 1px solid #fca5a5;
+
+            color: #b91c1c;
+
+            padding: 12px 15px;
+
+            border-radius: 10px;
+
+            margin-bottom: 18px;
+
+            font-size: 14px;
+
+            font-weight: bold;
+        }
+
+
+        /* ==============================
+           SAMPLE EMAILS
+        ============================== */
+
+        .quick-test {
+
+            margin-bottom: 20px;
+        }
+
+
+        .quick-title {
+
+            font-weight: bold;
+
+            color: #334155;
+
+            margin-bottom: 10px;
+        }
+
+
+        .sample-buttons {
+
+            display: flex;
+
+            gap: 10px;
+        }
+
+
+        .sample-buttons button {
+
+            flex: 1;
+
+            padding: 11px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+
+        .safe-btn {
+
+            background: #dcfce7;
+
+            color: #15803d;
+        }
+
+
+        .safe-btn:hover {
+
+            background: #bbf7d0;
+
+            transform: translateY(-2px);
+        }
+
+
+        .suspicious-btn {
+
+            background: #fef3c7;
+
+            color: #b45309;
+        }
+
+
+        .suspicious-btn:hover {
+
+            background: #fde68a;
+
+            transform: translateY(-2px);
+        }
+
+
+        .phishing-btn {
+
+            background: #fee2e2;
+
+            color: #b91c1c;
+        }
+
+
+        .phishing-btn:hover {
+
+            background: #fecaca;
+
+            transform: translateY(-2px);
+        }
+
+
+        /* ==============================
+           ANALYZE BUTTON
+        ============================== */
+
+        .analyze-btn {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #4f46e5
+                );
+
+            color: white;
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+
+            box-shadow:
+                0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+
+        .analyze-btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 12px 25px rgba(37, 99, 235, 0.45);
+        }
+
+
+        /* ==============================
+           SCANNING BOX
+        ============================== */
+
+        .scanning {
+
+            display: none;
+
+            text-align: center;
+
+            background: #eff6ff;
+
+            border: 1px solid #bfdbfe;
+
+            padding: 20px;
+
+            border-radius: 12px;
+
+            margin-top: 20px;
+        }
+
+
+        .loader {
+
+            width: 45px;
+
+            height: 45px;
+
+            margin: auto;
+
+            border-radius: 50%;
+
+            border: 5px solid #dbeafe;
+
+            border-top: 5px solid #2563eb;
+
+            animation:
+                spin 1s linear infinite;
+        }
+
+
+        @keyframes spin {
+
+            100% {
+                transform: rotate(360deg);
+            }
+
+        }
+
+
+        .scan-text {
+
+            color: #2563eb;
+
+            font-weight: bold;
+
+            margin-top: 12px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .progress {
+
+            height: 8px;
+
+            background: #dbeafe;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+        }
+
+
+        .progress-bar {
+
+            width: 0%;
+
+            height: 100%;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #2563eb,
+                    #4f46e5
+                );
+
+            transition: width 0.3s;
+        }
+
+
+        /* ==============================
+           RESULT
+        ============================== */
+
+        .result {
+
+            display: none;
+
+            margin-top: 25px;
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            animation: resultAppear 0.5s ease;
+        }
+
+
+        @keyframes resultAppear {
+
+            from {
+
+                opacity: 0;
+
+                transform: translateY(20px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform: translateY(0);
+            }
+
+        }
+
+
+        /* ==============================
+           STATUS
+        ============================== */
+
+        .status {
+
+            text-align: center;
+
+            padding: 20px;
+
+            border-radius: 15px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .status-icon {
+
+            font-size: 50px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .status h2 {
+
+            margin-bottom: 10px;
+        }
+
+
+        .status p {
+
+            line-height: 1.6;
+
+            color: #475569;
+        }
+
+
+        /* SAFE */
+
+        .safe {
+
+            background: #f0fdf4;
+
+            border: 2px solid #86efac;
+        }
+
+
+        .safe h2 {
+
+            color: #15803d;
+        }
+
+
+        /* SUSPICIOUS */
+
+        .suspicious {
+
+            background: #fffbeb;
+
+            border: 2px solid #fcd34d;
+        }
+
+
+        .suspicious h2 {
+
+            color: #b45309;
+        }
+
+
+        /* PHISHING */
+
+        .phishing {
+
+            background: #fef2f2;
+
+            border: 2px solid #fca5a5;
+        }
+
+
+        .phishing h2 {
+
+            color: #dc2626;
+        }
+
+
+        /* ==============================
+           RISK SECTION
+        ============================== */
+
+        .risk-section {
+
+            text-align: center;
+
+            margin: 25px 0;
+        }
+
+
+        .risk-section h3 {
+
+            color: #334155;
+
+            margin-bottom: 15px;
+        }
+
+
+        .risk-circle {
+
+            width: 150px;
+
+            height: 150px;
+
+            border-radius: 50%;
+
+            border: 12px solid #e2e8f0;
+
+            margin: auto;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            transition:
+                border-color 0.5s;
+        }
+
+
+        .risk-number {
+
+            font-size: 34px;
+
+            font-weight: bold;
+
+            color: #172554;
+        }
+
+
+        .risk-label {
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+
+        /* ==============================
+           INFORMATION
+        ============================== */
+
+        .info-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 12px;
+
+            margin-top: 20px;
+        }
+
+
+        .info-box {
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            padding: 15px;
+
+            border-radius: 10px;
+        }
+
+
+        .info-box strong {
+
+            display: block;
+
+            color: #334155;
+
+            margin-bottom: 6px;
+        }
+
+
+        .info-box span {
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            word-break: break-word;
+        }
+
+
+        /* ==============================
+           THREAT INDICATORS
+        ============================== */
+
+        .indicator-section {
+
+            margin-top: 25px;
+        }
+
+
+        .indicator-section h3 {
+
+            color: #334155;
+
+            margin-bottom: 12px;
+        }
+
+
+        .indicator {
+
+            padding: 12px 15px;
+
+            background: #f8fafc;
+
+            border-radius: 9px;
+
+            margin-bottom: 8px;
+
+            border-left: 4px solid #dc2626;
+
+            color: #475569;
+
+            animation:
+                slideIn 0.4s ease;
+        }
+
+
+        @keyframes slideIn {
+
+            from {
+
+                opacity: 0;
+
+                transform: translateX(-15px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform: translateX(0);
+            }
+
+        }
+
+
+        .no-threat {
+
+            border-left-color: #16a34a;
+
+            background: #f0fdf4;
+        }
+
+
+        /* ==============================
+           RESET BUTTON
+        ============================== */
+
+        .reset-btn {
+
+            width: 100%;
+
+            padding: 13px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            margin-top: 20px;
+
+            background: #e2e8f0;
+
+            color: #334155;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+
+        .reset-btn:hover {
+
+            background: #cbd5e1;
+        }
+
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        .footer {
+
+            text-align: center;
+
+            color: #94a3b8;
+
+            margin-top: 20px;
+
+            font-size: 13px;
+        }
+
+
+        /* ==============================
+           MOBILE
+        ============================== */
+
+        @media (max-width: 600px) {
+
+            body {
+
+                padding: 20px 10px;
+            }
+
+
+            .main-card {
+
+                padding: 20px;
+            }
+
+
+            .header h1 {
+
+                font-size: 25px;
+            }
+
+
+            .sample-buttons {
+
+                flex-direction: column;
+            }
+
+
+            .info-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- ==============================
+         HEADER
+    ============================== -->
+
+    <div class="header">
+
+        <div class="shield">
+            🛡️
+        </div>
+
+        <h1>
+            AI-Based Phishing Email Detection Agent
+        </h1>
+
+        <p>
+            Intelligent email security and phishing threat analysis
+        </p>
+
+    </div>
+
+
+
+    <!-- ==============================
+         MAIN CARD
+    ============================== -->
+
+    <div class="main-card">
+
+
+        <h2 class="section-title">
+            📧 Email Security Scanner
+        </h2>
+
+
+        <!-- VALIDATION MESSAGE -->
+
+        <div
+            id="validation"
+            class="validation">
+        </div>
+
+
+        <!-- SENDER -->
+
+        <label for="sender">
+            Sender Email
+        </label>
+
+        <input
+            type="email"
+            id="sender"
+            placeholder="example@gmail.com"
+        >
+
+
+        <!-- SUBJECT -->
+
+        <label for="subject">
+            Email Subject
+        </label>
+
+        <input
+            type="text"
+            id="subject"
+            placeholder="Enter email subject"
+        >
+
+
+        <!-- CONTENT -->
+
+        <label for="emailContent">
+            Email Content
+        </label>
+
+        <textarea
+            id="emailContent"
+            placeholder="Paste the email content here..."
+        ></textarea>
+
+
+        <!-- QUICK TEST -->
+
+        <div class="quick-test">
+
+            <div class="quick-title">
+                ⚡ Quick Test
+            </div>
+
+            <div class="sample-buttons">
+
+                <button
+                    class="safe-btn"
+                    onclick="loadSafe()">
+                    🟢 Safe Email
+                </button>
+
+                <button
+                    class="suspicious-btn"
+                    onclick="loadSuspicious()">
+                    🟡 Suspicious
+                </button>
+
+                <button
+                    class="phishing-btn"
+                    onclick="loadPhishing()">
+                    🔴 Phishing
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ANALYZE -->
+
+        <button
+            class="analyze-btn"
+            onclick="analyzeEmail()">
+
+            🔍 Analyze Email
+
+        </button>
+
+
+        <!-- SCANNING -->
+
+        <div
+            id="scanning"
+            class="scanning">
+
+            <div class="loader"></div>
+
+            <div
+                id="scanText"
+                class="scan-text">
+
+                AI is starting email analysis...
+
+            </div>
+
+            <div class="progress">
+
+                <div
+                    id="progressBar"
+                    class="progress-bar">
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ==============================
+             RESULT
+        ============================== -->
+
+        <div
+            id="result"
+            class="result">
+
+
+            <!-- STATUS -->
+
+            <div
+                id="status"
+                class="status">
+
+                <div
+                    id="statusIcon"
+                    class="status-icon">
+                </div>
+
+                <h2
+                    id="resultTitle">
+                </h2>
+
+                <p
+                    id="resultMessage">
+                </p>
+
+            </div>
+
+
+            <!-- RISK -->
+
+            <div class="risk-section">
+
+                <h3>
+                    🎯 Threat Risk Score
+                </h3>
+
+                <div
+                    id="riskCircle"
+                    class="risk-circle">
+
+                    <div
+                        id="riskNumber"
+                        class="risk-number">
+
+                        0%
+
+                    </div>
+
+                    <div class="risk-label">
+
+                        Risk Level
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATION -->
+
+            <div class="info-grid">
+
+
+                <div class="info-box">
+
+                    <strong>
+                        🔐 Sender
+                    </strong>
+
+                    <span
+                        id="senderResult">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <strong>
+                        🤖 AI Analysis
+                    </strong>
+
+                    <span>
+                        Analysis Completed
+                    </span>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <strong>
+                        🔗 Links
+                    </strong>
+
+                    <span
+                        id="linkResult">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <strong>
+                        🚨 Threat Level
+                    </strong>
+
+                    <span
+                        id="threatResult">
+                        -
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- INDICATORS -->
+
+            <div class="indicator-section">
+
+                <h3>
+                    🔎 Detected Threat Indicators
+                </h3>
+
+                <div
+                    id="indicatorList">
+                </div>
+
+            </div>
+
+
+            <!-- RESET -->
+
+            <button
+                class="reset-btn"
+                onclick="resetPage()">
+
+                🔄 Analyze Another Email
+
+            </button>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        🔒 AI-Powered Cybersecurity System
+        <br>
+        Phishing Detection Agent
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =====================================================
+   LOAD SAFE EMAIL
+===================================================== */
+
+function loadSafe() {
+
+    document.getElementById("sender").value =
+        "teacher@gmail.com";
+
+    document.getElementById("subject").value =
+        "Tomorrow's class schedule";
+
+    document.getElementById("emailContent").value =
+`Hello Students,
+
+Tomorrow's class will start at 10 AM.
+
+Please bring your assignment to class.
+
+Thank you.`;
+
+
+    hideValidation();
+
+}
+
+
+
+/* =====================================================
+   LOAD SUSPICIOUS EMAIL
+===================================================== */
+
+function loadSuspicious() {
+
+    document.getElementById("sender").value =
+        "service@gmail.com";
+
+    document.getElementById("subject").value =
+        "Important Account Verification";
+
+    document.getElementById("emailContent").value =
+`Dear User,
+
+Your account requires verification.
+
+Please confirm your account information.
+
+Thank you.`;
+
+
+    hideValidation();
+
+}
+
+
+
+/* =====================================================
+   LOAD PHISHING EMAIL
+===================================================== */
+
+function loadPhishing() {
+
+    document.getElementById("sender").value =
+        "security-alert@secure-login-verify.com";
+
+    document.getElementById("subject").value =
+        "URGENT! Your Account Will Be Suspended";
+
+    document.getElementById("emailContent").value =
+`URGENT ACTION REQUIRED!
+
+Your bank account will be suspended within 24 hours.
+
+Click here immediately:
+http://secure-login-example.com
+
+Enter your username, password, OTP and CVV to verify your account.
+
+Congratulations! You are also eligible for a cash reward.
+
+Download the attached file to claim your prize.`;
+
+
+    hideValidation();
+
+}
+
+
+
+/* =====================================================
+   VALIDATION MESSAGE
+===================================================== */
+
+function showValidation(message) {
+
+    const validation =
+        document.getElementById("validation");
+
+    validation.innerHTML = message;
+
+    validation.style.display = "block";
+
+}
+
+
+function hideValidation() {
+
+    document.getElementById(
+        "validation"
+    ).style.display = "none";
+
+}
+
+
+
+/* =====================================================
+   MAIN ANALYSIS
+===================================================== */
+
+function analyzeEmail() {
+
+
+    const sender =
+        document.getElementById("sender")
+        .value.trim();
+
+
+    const subject =
+        document.getElementById("subject")
+        .value.trim();
+
+
+    const content =
+        document.getElementById("emailContent")
+        .value.trim();
+
+
+    /* ==========================
+       VALIDATION
+    ========================== */
+
+    hideValidation();
+
+
+    if (
+        sender === "" ||
+        subject === "" ||
+        content === ""
+    ) {
+
+        showValidation(
+            "⚠️ Please fill in Sender Email, Subject and Email Content."
+        );
+
+        return;
+
+    }
+
+
+    const emailPattern =
+        /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+
+    if (!emailPattern.test(sender)) {
+
+        showValidation(
+            "❌ Invalid sender email address. Example: user@gmail.com"
+        );
+
+        return;
+
+    }
+
+
+    if (subject.length < 3) {
+
+        showValidation(
+            "❌ Email subject must contain at least 3 characters."
+        );
+
+        return;
+
+    }
+
+
+    if (content.length < 15) {
+
+        showValidation(
+            "❌ Email content is too short for analysis."
+        );
+
+        return;
+
+    }
+
+
+    /* ==========================
+       START SCANNING
+    ========================== */
+
+    const scanning =
+        document.getElementById("scanning");
+
+
+    const result =
+        document.getElementById("result");
+
+
+    const progressBar =
+        document.getElementById("progressBar");
+
+
+    const scanText =
+        document.getElementById("scanText");
+
+
+    result.style.display = "none";
+
+    scanning.style.display = "block";
+
+    progressBar.style.width = "0%";
+
+
+    const scanMessages = [
+
+        "🔎 Checking sender reputation...",
+
+        "🔗 Scanning links and URLs...",
+
+        "🧠 Analyzing email language...",
+
+        "🔐 Checking credential requests...",
+
+        "🚨 Detecting phishing indicators..."
+
+    ];
+
+
+    let progress = 0;
+
+    let messageIndex = 0;
+
+
+    const interval =
+        setInterval(function () {
+
+
+            progress += 20;
+
+
+            progressBar.style.width =
+                progress + "%";
+
+
+            scanText.innerHTML =
+                scanMessages[messageIndex];
+
+
+            messageIndex++;
+
+
+            if (progress >= 100) {
+
+                clearInterval(interval);
+
+
+                setTimeout(function () {
+
+                    performAnalysis(
+                        sender,
+                        subject,
+                        content
+                    );
+
+                }, 400);
+
+            }
+
+
+        }, 500);
+
+}
+
+
+
+/* =====================================================
+   ANALYSIS ENGINE
+===================================================== */
+
+function performAnalysis(
+    sender,
+    subject,
+    content
+) {
+
+
+    let score = 0;
+
+    let indicators = [];
+
+
+    const text =
+        (
+            sender +
+            " " +
+            subject +
+            " " +
+            content
+        ).toLowerCase();
+
+
+    /* ==========================
+       URGENT WORDS
+    ========================== */
+
+    const urgentWords = [
+
+        "urgent",
+        "immediately",
+        "act now",
+        "action required",
+        "within 24 hours",
+        "last warning",
+        "final warning",
+        "account will be suspended",
+        "account will be closed"
+
+    ];
+
+
+    urgentWords.forEach(function(word) {
+
+        if (text.includes(word)) {
+
+            score += 12;
+
+            indicators.push(
+                "⚠️ Urgent or threatening language detected"
+            );
+
+        }
+
+    });
+
+
+
+    /* ==========================
+       CREDENTIAL REQUEST
+    ========================== */
+
+    const credentialWords = [
+
+        "password",
+        "username",
+        "otp",
+        "one time password",
+        "verify your account",
+        "confirm your account",
+        "login",
+        "sign in"
+
+    ];
+
+
+    credentialWords.forEach(function(word) {
+
+        if (text.includes(word)) {
+
+            score += 12;
+
+            indicators.push(
+                "🔐 Request for password, OTP or login information"
+            );
+
+        }
+
+    });
+
+
+
+    /* ==========================
+       FINANCIAL INFORMATION
+    ========================== */
+
+    const financialWords = [
+
+        "bank",
+        "credit card",
+        "debit card",
+        "cvv",
+        "upi",
+        "payment",
+        "transaction",
+        "account number"
+
+    ];
+
+
+    financialWords.forEach(function(word) {
+
+        if (text.includes(word)) {
+
+            score += 12;
+
+            indicators.push(
+                "💳 Financial or banking information detected"
+            );
+
+        }
+
+    });
+
+
+
+    /* ==========================
+       URL DETECTION
+    ========================== */
+
+    const urlPattern =
+        /(https?:\/\/[^\s]+)/gi;
+
+
+    const links =
+        content.match(urlPattern);
+
+
+    if (links) {
+
+        score += 20;
+
+        indicators.push(
+            "🔗 External URL detected in email"
+        );
+
+    }
+
+
+
+    /* ==========================
+       HTTP
+    ========================== */
+
+    if (text.includes("http://")) {
+
+        score += 15;
+
+        indicators.push(
+            "🚨 Unsecured HTTP link detected"
+        );
+
+    }
+
+
+
+    /* ==========================
+       PRIZE / REWARD
+    ========================== */
+
+    const rewardWords = [
+
+        "winner",
+        "you have won",
+        "cash prize",
+        "lottery",
+        "claim now",
+        "free prize",
+        "reward",
+        "gift card"
+
+    ];
+
+
+    rewardWords.forEach(function(word) {
+
+        if (text.includes(word)) {
+
+            score += 15;
+
+            indicators.push(
+                "🎁 Unexpected prize or reward detected"
+            );
+
+        }
+
+    });
+
+
+
+    /* ==========================
+       ATTACHMENT
+    ========================== */
+
+    const attachmentWords = [
+
+        "attachment",
+        "attached file",
+        "download",
+        ".exe",
+        ".zip",
+        ".rar",
+        ".js"
+
+    ];
+
+
+    attachmentWords.forEach(function(word) {
+
+        if (text.includes(word)) {
+
+            score += 10;
+
+            indicators.push(
+                "📎 Potentially risky attachment detected"
+            );
+
+        }
+
+    });
+
+
+
+    /* ==========================
+       SUSPICIOUS DOMAIN
+    ========================== */
+
+    const domain =
+        sender
+        .split("@")[1]
+        .toLowerCase();
+
+
+    const suspiciousDomainWords = [
+
+        "secure-login",
+        "verify-account",
+        "login-security",
+        "account-verify",
+        "security-alert"
+
+    ];
+
+
+    suspiciousDomainWords.forEach(function(word) {
+
+        if (domain.includes(word)) {
+
+            score += 20;
+
+            indicators.push(
+                "🌐 Suspicious sender domain detected"
+            );
+
+        }
+
+    });
+
+
+
+    /* ==========================
+       UNCOMMON DOMAIN
+    ========================== */
+
+    const trustedDomains = [
+
+        "gmail.com",
+        "outlook.com",
+        "hotmail.com",
+        "yahoo.com"
+
+    ];
+
+
+    if (!trustedDomains.includes(domain)) {
+
+        score += 5;
+
+        indicators.push(
+            "🌐 Sender uses an uncommon email domain"
+        );
+
+    }
+
+
+
+    /* ==========================
+       LIMIT SCORE
+    ========================== */
+
+    score =
+        Math.min(score, 100);
+
+
+    /* ==========================
+       REMOVE DUPLICATES
+    ========================== */
+
+    indicators =
+        [...new Set(indicators)];
+
+
+    displayResult(
+        sender,
+        score,
+        indicators,
+        links
+    );
+
+}
+
+
+
+/* =====================================================
+   DISPLAY RESULT
+===================================================== */
+
+function displayResult(
+    sender,
+    score,
+    indicators,
+    links
+) {
+
+
+    document.getElementById(
+        "scanning"
+    ).style.display = "none";
+
+
+    const result =
+        document.getElementById("result");
+
+
+    result.style.display = "block";
+
+
+    const status =
+        document.getElementById("status");
+
+
+    const icon =
+        document.getElementById("statusIcon");
+
+
+    const title =
+        document.getElementById("resultTitle");
+
+
+    const message =
+        document.getElementById("resultMessage");
+
+
+    const threat =
+        document.getElementById("threatResult");
+
+
+    /* Remove previous classes */
+
+    status.classList.remove(
+        "safe",
+        "suspicious",
+        "phishing"
+    );
+
+
+    /* ==========================
+       SAFE
+    ========================== */
+
+    if (score < 25) {
+
+
+        status.classList.add("safe");
+
+
+        icon.innerHTML = "✅";
+
+
+        title.innerHTML =
+            "Email Appears Safe";
+
+
+        message.innerHTML =
+            "No major phishing indicators were detected in this email. However, always remain cautious when opening links or attachments.";
+
+
+        threat.innerHTML =
+            "Low Risk";
+
+    }
+
+
+
+    /* ==========================
+       SUSPICIOUS
+    ========================== */
+
+    else if (score < 50) {
+
+
+        status.classList.add("suspicious");
+
+
+        icon.innerHTML = "⚠️";
+
+
+        title.innerHTML =
+            "Suspicious Email";
+
+
+        message.innerHTML =
+            "This email contains suspicious characteristics. Verify the sender and email contents before responding or sharing personal information.";
+
+
+        threat.innerHTML =
+            "Medium Risk";
+
+    }
+
+
+
+    /* ==========================
+       PHISHING
+    ========================== */
+
+    else {
+
+
+        status.classList.add("phishing");
+
+
+        icon.innerHTML = "🚨";
+
+
+        title.innerHTML =
+            "Phishing Email Detected";
+
+
+        message.innerHTML =
+            "Multiple phishing indicators were detected. Do not click links, download attachments, or share passwords, OTPs or financial information.";
+
+
+        threat.innerHTML =
+            "High Risk";
+
+    }
+
+
+
+    /* ==========================
+       RISK SCORE
+    ========================== */
+
+    animateScore(score);
+
+
+
+    /* ==========================
+       SENDER
+    ========================== */
+
+    document.getElementById(
+        "senderResult"
+    ).innerHTML = sender;
+
+
+
+    /* ==========================
+       LINKS
+    ========================== */
+
+    document.getElementById(
+        "linkResult"
+    ).innerHTML =
+        links
+        ? links.length + " link(s) detected"
+        : "No links detected";
+
+
+
+    /* ==========================
+       INDICATORS
+    ========================== */
+
+    const list =
+        document.getElementById(
+            "indicatorList"
+        );
+
+
+    list.innerHTML = "";
+
+
+    if (indicators.length === 0) {
+
+
+        list.innerHTML = `
+
+            <div class="indicator no-threat">
+
+                ✅ No major threat indicators detected
+
+            </div>
+
+        `;
+
+    }
+
+
+    indicators.forEach(function(indicator) {
+
+
+        const div =
+            document.createElement("div");
+
+
+        div.className =
+            "indicator";
+
+
+        div.innerHTML =
+            indicator;
+
+
+        list.appendChild(div);
+
+    });
+
+
+    /* Scroll to result */
+
+    setTimeout(function() {
+
+        result.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }, 200);
+
+}
+
+
+
+/* =====================================================
+   ANIMATE RISK SCORE
+===================================================== */
+
+function animateScore(target) {
+
+
+    const number =
+        document.getElementById(
+            "riskNumber"
+        );
+
+
+    const circle =
+        document.getElementById(
+            "riskCircle"
+        );
+
+
+    let current = 0;
+
+
+    number.innerHTML = "0%";
+
+
+    const animation =
+        setInterval(function() {
+
+
+            current += 2;
+
+
+            if (current >= target) {
+
+                current = target;
+
+                clearInterval(animation);
+
+            }
+
+
+            number.innerHTML =
+                current + "%";
+
+
+        }, 20);
+
+
+
+    /* Circle color */
+
+    if (target < 25) {
+
+        circle.style.borderColor =
+            "#22c55e";
+
+    }
+
+    else if (target < 50) {
+
+        circle.style.borderColor =
+            "#f59e0b";
+
+    }
+
+    else {
+
+        circle.style.borderColor =
+            "#ef4444";
+
+    }
+
+}
+
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+function resetPage() {
+
+
+    document.getElementById(
+        "sender"
+    ).value = "";
+
+
+    document.getElementById(
+        "subject"
+    ).value = "";
+
+
+    document.getElementById(
+        "emailContent"
+    ).value = "";
+
+
+    document.getElementById(
+        "result"
+    ).style.display = "none";
+
+
+    document.getElementById(
+        "scanning"
+    ).style.display = "none";
+
+
+    document.getElementById(
+        "progressBar"
+    ).style.width = "0%";
+
+
+    hideValidation();
+
+
+    window.scrollTo({
+
+        top: 0,
+
+        behavior: "smooth"
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+</html>
+```
